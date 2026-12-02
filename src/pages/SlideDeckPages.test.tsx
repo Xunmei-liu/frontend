@@ -14,7 +14,7 @@ import SlideDeckResultsPage from "./SlideDeckResultsPage";
 import { apiFetch, apiUpload } from "../lib/api";
 import type { DeckResult } from "../services/slideDecks";
 
-vi.mock("../lib/api", () => ({ apiFetch: vi.fn(), apiUpload: vi.fn() }));
+vi.mock("../lib/api", () => ({ apiFetch: vi.fn(), apiUpload: vi.fn(), publicFetch: vi.fn().mockResolvedValue(null) }));
 const fetchMock = vi.mocked(apiFetch);
 const uploadMock = vi.mocked(apiUpload);
 
@@ -74,6 +74,32 @@ beforeEach(() => {
 afterEach(cleanup);
 
 describe("slide deck screens", () => {
+  it("uploads PowerPoint and announces conversion before showing crops", async () => {
+    fetchMock.mockImplementation(async (path) => path === "/decks" ? [] : {
+      ...result, filename: "biology.pptx", source_type: "pptx", conversion_status: "converting",
+      job_status: "running", phase: "detect", items: [], pages: [{ status: "pending" }],
+    });
+    uploadMock.mockResolvedValue({ id: "deck" });
+    renderPage("/decks/new");
+    const input = screen.getByLabelText("PDF or PowerPoint slide deck");
+    expect(input.getAttribute("accept")).toContain(".pptx");
+    fireEvent.change(input, { target: { files: [new File(["test"], "biology.pptx")] } });
+    fireEvent.click(screen.getByRole("button", { name: "Extract diagrams" }));
+    await screen.findByText("Converting PowerPoint to PDF. Diagram detection will start automatically.");
+    expect(screen.queryByText("Review diagram crops")).toBeNull();
+    expect(screen.queryByRole("heading", { name: "Slide 1" })).toBeNull();
+    expect(uploadMock).toHaveBeenCalledTimes(1);
+  });
+
+  it("shows a conversion failure and lets the user retry", async () => {
+    fetchMock.mockResolvedValue({ ...result, source_type: "pptx", conversion_status: "failed",
+      job_status: "failed", phase: "detect", items: [], error: "PowerPoint conversion timed out." });
+    renderPage("/decks/deck");
+    await screen.findByText("PowerPoint conversion timed out.");
+    fireEvent.click(screen.getByRole("button", { name: "Retry failed items" }));
+    await waitFor(() => expect(fetchMock).toHaveBeenCalledWith("/decks/deck/retry", { method: "POST" }));
+  });
+
   it("validates and uploads a PDF, then navigates to results", async () => {
     fetchMock.mockImplementation(async (path) =>
       path === "/decks" ? [] : { ...result, items: [] },
@@ -83,9 +109,9 @@ describe("slide deck screens", () => {
     fireEvent.click(screen.getByRole("button", { name: "Extract diagrams" }));
     expect(await screen.findByRole("alert")).toHaveProperty(
       "textContent",
-      "Choose a PDF slide deck.",
+      "Choose a PDF or PPTX slide deck.",
     );
-    fireEvent.change(screen.getByLabelText("PDF slide deck"), {
+    fireEvent.change(screen.getByLabelText("PDF or PowerPoint slide deck"), {
       target: {
         files: [
           new File(["%PDF-example"], "lecture.pdf", {

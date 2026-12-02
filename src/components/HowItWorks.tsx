@@ -26,7 +26,7 @@ const HowItWorks: React.FC = () => (
             <div className="how-step__kicker">Step 1</div>
             <h3 className="how-step__title">Upload your original complex image</h3>
             <p className="how-step__desc">
-              Bring an existing image or PDF export. We extract the underlying nodes, edges, and labels into a
+              Bring an existing image or slide deck (PDF or PPTX). We extract the underlying nodes, edges, and labels into a
               structured representation.
             </p>
           </div>

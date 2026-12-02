@@ -4,6 +4,7 @@ import { useAuth } from "../auth/AuthProvider";
 import { apiFetch, apiUpload, publicFetch } from "../lib/api";
 import type { FlowchartData } from "../types/types";
 import UploadJobStatus from "../components/upload/UploadJobStatus";
+import AIPrivacyNotice from "../components/AIPrivacyNotice";
 import { logResearchEvent } from "../lib/logResearchEvent";
 import {
   DIAGRAM_TYPES,
@@ -455,7 +456,7 @@ export default function CreatePage() {
                 names in the first row) opens in the chart tool as a table. A picture of a chart (PNG,
                 JPEG or WebP) opens there too and is read into a table. The built-in reader keeps the
                 picture on our servers. If you are signed in you may be asked whether an AI model
-                (Google&rsquo;s Gemini, through OpenRouter) may read it instead, which sends the picture
+                configured by the server may read it instead, which sends the picture
                 to those services. That only happens if you choose it, with a button below, after you
                 pick a picture.
               </p>
@@ -476,8 +477,8 @@ export default function CreatePage() {
                     <>
                       <strong>How should this picture be read?</strong>{" "}
                       {readerPolicy.useLocal
-                        ? "“Extract” uses the built-in reader, which keeps the picture on our servers. “Extract with AI support” tries the built-in reader first and sends the picture to Google’s Gemini, through OpenRouter, only when the built-in reader is not sure. "
-                        : "“Extract with AI support” sends the picture to Google’s Gemini, through OpenRouter. "}
+                        ? "“Extract” uses the built-in reader, which keeps the picture on our servers. “Extract with AI support” tries the built-in reader first and sends the picture to the configured AI service only when the built-in reader is not sure. "
+                        : "“Extract with AI support” sends the picture to the configured AI service. "}
                       Those services may log or keep it, so it may not be private. Do not use it for a picture
                       with personal or confidential information. You can enter the data as a CSV file instead.
                     </>
@@ -586,11 +587,7 @@ export default function CreatePage() {
                 </label>
               )}
 
-              <p className="create-hint" id={`${id}-dataflow`}>
-                <strong>Where your image goes.</strong> We send it to Google&rsquo;s Gemini API to
-                generate alt text, a description, and a transcription using ASU&rsquo;s accessibility
-                prompt. Do not upload personal or confidential information. Review the result before sharing.
-              </p>
+              <AIPrivacyNotice id={`${id}-dataflow`} />
 
               <div className="create-actions">
                 <button

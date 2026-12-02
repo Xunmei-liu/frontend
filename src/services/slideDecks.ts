@@ -18,6 +18,8 @@ export type DeckDiagram = {
   summary?: string | null;
 };
 export type DeckResult = DeckSummary & {
+  source_type?: "pdf" | "pptx";
+  conversion_status?: "queued" | "converting" | "ready" | "failed";
   phase?: "detect" | "generate" | "legacy";
   revision?: number;
   job_status: "queued" | "running" | "done" | "failed";
@@ -31,10 +33,10 @@ export type DeckResult = DeckSummary & {
 };
 
 export function validateDeckFile(file: File | null): string | null {
-  if (!file) return "Choose a PDF slide deck.";
-  if (!file.name.toLowerCase().endsWith(".pdf"))
-    return "Export your slides as a PDF first.";
-  if (file.size > 20 * 1024 * 1024) return "The PDF must be 20 MB or smaller.";
+  if (!file) return "Choose a PDF or PPTX slide deck.";
+  if (!/\.(pdf|pptx)$/i.test(file.name))
+    return "Please upload a PDF or PPTX slide deck.";
+  if (file.size > 20 * 1024 * 1024) return "The slide deck must be 20 MB or smaller.";
   if (file.size === 0) return "The selected file is empty.";
   return null;
 }

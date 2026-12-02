@@ -176,6 +176,7 @@ export default function SlideDeckResultsPage() {
   const detected =
     deck?.pages.filter((page) => page.status === "done").length ?? 0;
   const reviewing = deck?.phase === "detect";
+  const preparing = deck?.source_type === "pptx" && deck?.conversion_status !== "ready";
 
   return (
     <div className="deck-page">
@@ -196,14 +197,19 @@ export default function SlideDeckResultsPage() {
       {deck && (
         <>
           <p role="status">
-            {detected} of {deck.page_count} slides scanned. {reviewing
+            {preparing ? (active
+              ? deck.conversion_status === "converting"
+                ? "Converting PowerPoint to PDF. Diagram detection will start automatically."
+                : "PowerPoint conversion is queued. Processing continues in the background."
+              : "PowerPoint conversion did not finish. You can retry or upload a PDF export.")
+            : <>{detected} of {deck.page_count} slides scanned. {reviewing
               ? `${deck.items.length} diagram candidates found.`
               : `${ready} of ${deck.items.filter(item => item.status !== "excluded").length} diagram links ready.`}
             {active
               ? " Processing continues in the background."
               : failed
                   ? " Processing finished with some errors."
-                  : reviewing ? " Ready to review crops." : " Processing finished."}
+                  : reviewing ? " Ready to review crops." : " Processing finished."}</>}
           </p>
           <p>
             AI crops and descriptions can contain errors. Review each diagram
@@ -225,8 +231,8 @@ export default function SlideDeckResultsPage() {
           </div>
           <p role="status">{message}</p>
           {deck.error && <p className="deck-error">{deck.error}</p>}
-          {reviewing && !active && !failed && <DeckCropReview key={`${deck.id}-${deck.revision}`} deck={deck} onSaved={() => setRefresh(value => value + 1)} />}
-          {(!reviewing || active || failed) && deck.pages.map((page, index) => (
+          {reviewing && !preparing && !active && !failed && <DeckCropReview key={`${deck.id}-${deck.revision}`} deck={deck} onSaved={() => setRefresh(value => value + 1)} />}
+          {!preparing && (!reviewing || active || failed) && deck.pages.map((page, index) => (
             <section
               className="deck-slide"
               key={index}

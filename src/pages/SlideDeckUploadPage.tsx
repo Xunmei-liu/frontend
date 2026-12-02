@@ -3,6 +3,7 @@ import { Link, useNavigate } from "react-router-dom";
 import { apiFetch, apiUpload } from "../lib/api";
 import { validateDeckFile, type DeckSummary } from "../services/slideDecks";
 import "./styles/SlideDeck.css";
+import AIPrivacyNotice from "../components/AIPrivacyNotice";
 
 export default function SlideDeckUploadPage() {
   const navigate = useNavigate();
@@ -54,15 +55,15 @@ export default function SlideDeckUploadPage() {
       <Link to="/create">Back</Link>
       <h1>Upload a slide deck</h1>
       <p>
-        Upload a PDF export. Review and adjust the detected diagrams, then
+        Upload a PDF or PowerPoint (.pptx). Review and adjust the detected diagrams, then
         generate descriptions and shareable links for the ones you choose.
       </p>
       <form className="deck-panel" onSubmit={upload} aria-busy={busy}>
-        <label htmlFor={inputId}>PDF slide deck</label>
+        <label htmlFor={inputId}>PDF or PowerPoint slide deck</label>
         <input
           id={inputId}
           type="file"
-          accept="application/pdf,.pdf"
+          accept="application/pdf,.pdf,application/vnd.openxmlformats-officedocument.presentationml.presentation,.pptx"
           disabled={busy}
           aria-describedby={`${inputId}-help`}
           onChange={(event) => {
@@ -71,18 +72,16 @@ export default function SlideDeckUploadPage() {
           }}
         />
         <p id={`${inputId}-help`}>
-          Up to 20 slides and 20 MB. Export PowerPoint or Google Slides as PDF
-          first.
+          Up to 20 slides and 20 MB. PowerPoint files are converted automatically,
+          including hidden slides. Animations and videos are not preserved.
         </p>
-        <p className="deck-note">
-            Slides and extracted images are sent to Gemini to generate alt text
-            and descriptions.
-        </p>
+        <p>Check the slide previews after conversion. If fonts or layouts look different, export your slides as PDF and upload that instead.</p>
+        <AIPrivacyNotice />
         <button className="btn" type="submit" disabled={busy}>
           {busy ? "Uploading…" : "Extract diagrams"}
         </button>
         <p role="status">
-          {busy ? "Uploading your PDF. Please keep this page open." : ""}
+          {busy ? "Uploading your slide deck. Please keep this page open." : ""}
         </p>
         {error && (
           <p role="alert" className="deck-error">

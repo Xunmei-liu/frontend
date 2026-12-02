@@ -231,7 +231,7 @@ const LD: React.FC = () => {
             Send this image to the AI model to draft a description
           </label>
           <p id="ld-ai-notice" className="ld-hint">
-            The AI model is Google&rsquo;s Gemini, reached through OpenRouter. The image leaves our
+            The image is sent to the configured AI service. It leaves our
             servers and may be logged or kept by those services, so it may not be private. Do not use it
             for an image with personal or confidential information. You can write the description
             yourself instead.

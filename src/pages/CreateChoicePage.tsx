@@ -13,7 +13,7 @@ export default function CreateChoicePage() {
         </Link>
         <Link className="create-choice-card" to="/decks/new" aria-labelledby="create-deck-title" aria-describedby="create-deck-description">
           <h2 id="create-deck-title">Upload a slide deck</h2>
-          <p id="create-deck-description">Upload a PDF, review the detected diagrams, and generate descriptions and shareable links.</p>
+          <p id="create-deck-description">Upload a PDF or PowerPoint, review the detected diagrams, and generate descriptions and shareable links.</p>
           <span className="create-choice-arrow" aria-hidden="true">→</span>
         </Link>
       </div>

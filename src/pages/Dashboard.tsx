@@ -219,7 +219,7 @@ export default function Dashboard() {
           teaching materials more accessible.
         </p>
         <ul>
-          <li><strong>Upload</strong> an image or a slide deck exported as a PDF.</li>
+          <li><strong>Upload</strong> an image, a PDF slide deck, or a PowerPoint (.pptx).</li>
           <li><strong>Review and edit</strong> the AI-generated alt text and descriptions.</li>
           <li><strong>Share</strong> a link to each diagram’s description with your students.</li>
         </ul>

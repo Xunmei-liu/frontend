@@ -9,7 +9,7 @@ describe("slide decks", () => {
   it("validates file type, emptiness and size before uploading", () => {
     expect(validateDeckFile(null)).toMatch(/Choose/);
     expect(
-      validateDeckFile({ name: "slides.pptx", size: 100 } as File),
+      validateDeckFile({ name: "slides.ppt", size: 100 } as File),
     ).toMatch(/PDF/);
     expect(validateDeckFile({ name: "slides.pdf", size: 0 } as File)).toMatch(
       /empty/,
@@ -20,6 +20,7 @@ describe("slide decks", () => {
     expect(
       validateDeckFile({ name: "slides.PDF", size: 100 } as File),
     ).toBeNull();
+    expect(validateDeckFile({ name: "slides.PPTX", size: 100 } as File)).toBeNull();
   });
 
   it("copies only available links, preserving slide order", () => {

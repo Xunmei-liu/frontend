@@ -1,5 +1,6 @@
 // src/pages/About.tsx
 import React from "react";
+import AIPrivacyNotice from "../components/AIPrivacyNotice";
 import "./styles/AboutPage.css";
 
 const ARBORETUM_URL = "https://github.com/ritesh-kanchi/Arboretum";
@@ -17,7 +18,7 @@ const About: React.FC = () => {
             About Complex-Image-Accessibility
           </h1>
           <p className="about__lede">
-            Complex-Image-Accessibility is a research-driven platform for making complex images meaningfully accessible.
+            Turn complex images and lecture slides into text that people can review, edit, and share.
           </p>
         </div>
       </header>
@@ -33,11 +34,25 @@ const About: React.FC = () => {
             people without access to the information they convey.
           </p>
           <p className="about__p">
-            Complex-Image-Accessibility is built on the idea that accessibility improves when complex image structure is made explicit. Instead of asking people to describe images after the fact, we treat complex images as structured systems made up of
-            nodes, relationships, and meaning. This allows a single complex image to be expressed in multiple accessible
-            forms, including long descriptions, keyboard-navigable views, and tactile or auditory outputs—without losing
-            the underlying logic.
+            Our current demo helps instructors create alt text, longer descriptions, and transcriptions of visible text.
+            Upload a single image or a PDF or PowerPoint (.pptx) slide deck, review the results, and share the diagrams you choose.
+            AI-generated descriptions are drafts: someone familiar with the subject should check them for missing details and errors.
           </p>
+        </section>
+
+        <section className="about__section" aria-labelledby="workflow-title">
+          <h2 id="workflow-title" className="about__h2">How it works</h2>
+          <ol className="about__steps">
+            <li>Upload an image or slide deck. PowerPoint files are converted automatically.</li>
+            <li>For slides, review the detected diagrams: adjust the crop boxes, remove unwanted diagrams, or add a missing one.</li>
+            <li>Generate and edit the alt text and descriptions, then choose who can access the results and share a link.</li>
+          </ol>
+          <p className="about__p">The image-description workflow does not generate tactile graphics or navigable node lists.</p>
+        </section>
+
+        <section className="about__section" aria-labelledby="privacy-title">
+          <h2 id="privacy-title" className="about__h2">Your materials and privacy</h2>
+          <AIPrivacyNotice expanded />
         </section>
 
         {/* The problem */}
@@ -70,12 +85,13 @@ const About: React.FC = () => {
             Our approach
           </h2>
           <p className="about__p">
-            Complex-Image-Accessibility extracts complex image structure from images and enables complex images to be explored, verified, and
-            transformed across multiple modalities. This approach supports clearer descriptions, more reliable
-            navigation, and representations that align with how people reason about complex images—not just how they look.
+            We combine AI-generated drafts with human review. Instructors can correct the crop and wording before sharing,
+            adding the context their students need. A description should explain important relationships, not just list colors and shapes.
           </p>
           <p className="about__p">
-            The accessible representations produced by Complex-Image-Accessibility are grounded in accessibility research. We are collecting solutions from multiple papers that address these issues.
+            The project also includes specialized tools for structured data and charts. These are separate from the image-description workflow;
+            generating a description does not establish that the image can be converted accurately into another representation.
+            The research and open-source tools below inform those parts of the project.
           </p>
          
         </section>
