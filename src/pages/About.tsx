@@ -52,7 +52,7 @@ const About: React.FC = () => {
 
         <section className="about__section" aria-labelledby="privacy-title">
           <h2 id="privacy-title" className="about__h2">Your materials and privacy</h2>
-          <AIPrivacyNotice expanded />
+          <AIPrivacyNotice />
         </section>
 
         {/* The problem */}

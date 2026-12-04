@@ -3,7 +3,7 @@ import { publicFetch } from "../lib/api";
 
 type Policy = { provider: string; model?: string; configured: boolean; no_training_routing: boolean; account_privacy_confirmed?: boolean };
 
-export default function AIPrivacyNotice({ id, expanded = false }: { id?: string; expanded?: boolean }) {
+export default function AIPrivacyNotice({ id }: { id?: string }) {
   const [policy, setPolicy] = useState<Policy | null>(null);
   useEffect(() => {
     let active = true;
@@ -37,20 +37,10 @@ export default function AIPrivacyNotice({ id, expanded = false }: { id?: string;
         {" "}Avoid uploading confidential information, and review AI-generated results before sharing.
       </p>
       <p>Your images and descriptions are saved on our servers for review and sharing. This is not a local-only tool.</p>
-      {openrouter && <details open={expanded || undefined}>
-        <summary>Data handling details</summary>
-        <p>
-          OpenRouter also records request metadata, such as token counts and timing.
-          Provider retention and OpenRouter&apos;s own input/output logging or reuse settings are separate controls.
-          {policy.account_privacy_confirmed
-            ? " The account administrator has confirmed that logging and reuse are off."
-            : " Administrators must keep logging and reuse off."}
-          {" "}No-training routing does not mean zero retention.
-          This is not a guarantee of zero storage.
-          {" "}<a href="https://openrouter.ai/docs/guides/privacy/data-collection">OpenRouter data policy</a>
-          {" · "}<a href="https://openrouter.ai/docs/guides/features/zdr">Retention policy</a>
-        </p>
-      </details>}
+      {openrouter && <p>
+        <a href="https://openrouter.ai/docs/guides/privacy/data-collection">OpenRouter data policy</a>
+        {" · "}<a href="https://openrouter.ai/docs/guides/features/zdr">Retention policy</a>
+      </p>}
     </aside>
   );
 }
