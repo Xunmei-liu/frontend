@@ -13,6 +13,9 @@ it("shows the actual provider and a qualified no-training notice", async () => {
   expect(await screen.findByText(/Images are sent through OpenRouter/)).toBeTruthy();
   expect(screen.getByText(/Some data may still be retained/)).toBeTruthy();
   expect(screen.getByText("Data handling details")).toBeTruthy();
+  expect(screen.getByText("Your materials remain yours.")).toBeTruthy();
+  expect(screen.getByText(/does not transfer any intellectual property rights you hold/)).toBeTruthy();
+  expect(screen.getByText(/We do not claim ownership of your uploaded images, slides, or course materials/)).toBeTruthy();
 });
 
 it("reports account settings only when the administrator has confirmed them", async () => {
@@ -35,4 +38,5 @@ it("falls back to a cautious notice when settings are unavailable", async () => 
   render(<AIPrivacyNotice />);
   expect(await screen.findByText(/could not be confirmed/)).toBeTruthy();
   expect(screen.queryByText(/restrict AI routing/)).toBeNull();
+  expect(screen.getByText("Your materials remain yours.")).toBeTruthy();
 });

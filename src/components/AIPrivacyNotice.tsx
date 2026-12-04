@@ -17,6 +17,11 @@ export default function AIPrivacyNotice({ id, expanded = false }: { id?: string;
   return (
     <aside id={id} className="create-hint" aria-label="AI processing and instructor privacy">
       <p>
+        <strong>Your materials remain yours.</strong>{" "}
+        Uploading materials does not transfer any intellectual property rights you hold to our project.
+        We do not claim ownership of your uploaded images, slides, or course materials.
+      </p>
+      <p>
         <strong>For instructors: your content and AI.</strong>{" "}
         {openrouter ? <>
           Images are sent through OpenRouter to {policy.model === "openai/gpt-4o" ? "GPT-4o" : "the configured AI model"} for diagram detection and descriptions.
@@ -41,7 +46,7 @@ export default function AIPrivacyNotice({ id, expanded = false }: { id?: string;
             ? " The account administrator has confirmed that logging and reuse are off."
             : " Administrators must keep logging and reuse off."}
           {" "}No-training routing does not mean zero retention.
-          This is not a guarantee of zero storage or a transfer of ownership of your materials.
+          This is not a guarantee of zero storage.
           {" "}<a href="https://openrouter.ai/docs/guides/privacy/data-collection">OpenRouter data policy</a>
           {" · "}<a href="https://openrouter.ai/docs/guides/features/zdr">Retention policy</a>
         </p>
