@@ -126,6 +126,23 @@ describe("slide deck screens", () => {
     expect(uploadMock.mock.calls[0][1].get("file")).toBeInstanceOf(File);
   });
 
+  it("restores focus to the reviewed diagram after returning to a deck", async () => {
+    const scrollIntoView = vi.fn();
+    const original = HTMLElement.prototype.scrollIntoView;
+    HTMLElement.prototype.scrollIntoView = scrollIntoView;
+    try {
+      fetchMock.mockImplementation(async (path) => path.endsWith("/image")
+        ? { image_data_url: "data:image/png;base64,eA==" }
+        : { ...result, items: [{ ...result.items[0], status: "ready", public_path: "/p/abc" }] });
+      renderPage("/decks/deck#diagram-graph");
+      await screen.findByRole("link", { name: "Review and edit" });
+      expect(scrollIntoView).toHaveBeenCalledWith({ block: "center" });
+      expect(document.activeElement?.id).toBe("diagram-graph");
+    } finally {
+      HTMLElement.prototype.scrollIntoView = original;
+    }
+  });
+
   it("shows saved descriptions beside the image without browser finalization", async () => {
     fetchMock.mockImplementation(async (path) => {
       if (path.endsWith("/image"))
@@ -149,6 +166,7 @@ describe("slide deck screens", () => {
       name: "Open description (new tab)",
     });
     expect(link.getAttribute("href")).toBe("/p/abc");
+    expect(screen.getByRole("link", { name: "Review and edit" }).getAttribute("href")).toBe("/editor/graph?deck=deck");
     expect(screen.getByText("No diagrams detected.")).toBeTruthy();
     expect(
       fetchMock.mock.calls.filter(([path]) => path.endsWith("/finalize")),

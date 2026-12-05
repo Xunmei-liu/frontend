@@ -1,5 +1,6 @@
 import { useState, useEffect, useRef } from "react";
-import { useNavigate, useParams } from "react-router-dom";
+import { useLocation, useNavigate, useParams } from "react-router-dom";
+import { deckReturnPath } from "../lib/deckNavigation";
 import "../pages/styles/DiagramEditorPage.css";
 import type { FlowchartData } from "../types/types";
 import { ReactFlowProvider } from "@xyflow/react";
@@ -46,6 +47,8 @@ type EditorProps = {
 const DiagramEditorPage = ({ guest = false }: EditorProps) => {
   const navigate = useNavigate();
   const { id: routeId } = useParams<{ id: string }>();
+  const { search } = useLocation();
+  const returnToDeck = guest ? null : deckReturnPath(search, routeId);
 
   const [activeFlowchartId, setActiveFlowchartId] = useState<string | null>(null);
 
@@ -870,6 +873,7 @@ const DiagramEditorPage = ({ guest = false }: EditorProps) => {
   if (flowchartData?.description_mode === "asu") {
     return <ImageDescriptionEditor
       key={activeFlowchartId}
+      onBackToDeck={returnToDeck ? () => navigate(returnToDeck) : undefined}
       title={title} shortAlt={shortAlt} summary={summary} image={imgContent}
       saving={isLoading} dirty={isDirty} status={saveStatus}
       sharing={sharing} imagePublic={imagePublic}

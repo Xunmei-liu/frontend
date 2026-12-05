@@ -21,6 +21,7 @@ type Props = {
   onAlt: (value: string) => void;
   onSummary: (value: string) => void;
   onSave: () => Promise<boolean>;
+  onBackToDeck?: () => void;
 };
 
 export default function ImageDescriptionEditor(props: Props) {
@@ -66,6 +67,17 @@ export default function ImageDescriptionEditor(props: Props) {
 
   return (
     <main className="image-description-editor">
+      {props.onBackToDeck && <button
+        type="button"
+        className="btn btn--outline"
+        disabled={props.saving || generating}
+        onClick={() => {
+          if (props.dirty && !window.confirm("You have unsaved changes. Leave without saving? Choose Cancel to stay and save your edits.")) return;
+          props.onBackToDeck?.();
+        }}
+      >
+        <span aria-hidden="true">← </span>Back to slide diagrams
+      </button>}
       <h1>Complex image editor</h1>
       <SharingControl
         sharing={props.sharing} imagePublic={props.imagePublic}

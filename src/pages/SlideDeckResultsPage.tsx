@@ -1,5 +1,6 @@
-import { useEffect, useState } from "react";
-import { Link, useParams } from "react-router-dom";
+import { useEffect, useRef, useState } from "react";
+import { Link, useLocation, useParams } from "react-router-dom";
+import { deckEditorPath } from "../lib/deckNavigation";
 import { apiFetch } from "../lib/api";
 import {
   deckLinksText,
@@ -52,7 +53,7 @@ function DiagramCard({ deckId, item }: { deckId: string; item: DeckDiagram }) {
     excluded: "Not selected",
   }[item.status];
   return (
-    <article className="deck-card">
+    <article className="deck-card" id={item.flowchart_id ? `diagram-${item.flowchart_id}` : undefined} tabIndex={-1}>
       {image ? (
         <img src={image} alt={`Extracted image: ${item.title}`} />
       ) : (
@@ -88,7 +89,7 @@ function DiagramCard({ deckId, item }: { deckId: string; item: DeckDiagram }) {
             Copy link
           </button>
           {item.flowchart_id && (
-            <Link to={`/editor/${item.flowchart_id}`}>Review and edit</Link>
+            <Link to={deckEditorPath(item.flowchart_id, deckId)}>Review and edit</Link>
           )}
         </div>
       )}
@@ -102,11 +103,22 @@ function DiagramCard({ deckId, item }: { deckId: string; item: DeckDiagram }) {
 
 export default function SlideDeckResultsPage() {
   const { deckId = "" } = useParams();
+  const { hash } = useLocation();
+  const restoredCard = useRef<string | null>(null);
   const [deck, setDeck] = useState<DeckResult | null>(null);
   const [error, setError] = useState("");
   const [message, setMessage] = useState("");
   const [refresh, setRefresh] = useState(0);
   const [retrying, setRetrying] = useState(false);
+
+  useEffect(() => {
+    if (!deck || !hash.startsWith("#diagram-") || restoredCard.current === hash) return;
+    const card = document.getElementById(hash.slice(1));
+    if (!card) return;
+    card.scrollIntoView({ block: "center" });
+    card.focus({ preventScroll: true });
+    restoredCard.current = hash;
+  }, [deck, hash]);
 
   useEffect(() => {
     const controller = new AbortController();

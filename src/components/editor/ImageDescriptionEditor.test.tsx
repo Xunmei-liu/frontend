@@ -13,7 +13,32 @@ const props = {
   onSharingSave: vi.fn(), onTitle: vi.fn(), onAlt: vi.fn(), onSummary: vi.fn(),
   onSave: vi.fn().mockResolvedValue(true),
 };
-afterEach(() => { cleanup(); vi.resetAllMocks(); vi.unstubAllGlobals(); });
+afterEach(() => { cleanup(); vi.resetAllMocks(); vi.restoreAllMocks(); vi.unstubAllGlobals(); });
+
+it("returns to the source deck when edits are saved", () => {
+  const onBackToDeck = vi.fn();
+  render(<ImageDescriptionEditor {...props} onBackToDeck={onBackToDeck} />);
+  fireEvent.click(screen.getByRole("button", { name: "Back to slide diagrams" }));
+  expect(onBackToDeck).toHaveBeenCalledOnce();
+});
+
+it("lets users cancel leaving unsaved changes", () => {
+  const onBackToDeck = vi.fn();
+  const confirm = vi.spyOn(window, "confirm").mockReturnValue(false);
+  render(<ImageDescriptionEditor {...props} dirty onBackToDeck={onBackToDeck} />);
+  fireEvent.click(screen.getByRole("button", { name: "Back to slide diagrams" }));
+  expect(confirm).toHaveBeenCalledOnce();
+  expect(onBackToDeck).not.toHaveBeenCalled();
+  confirm.mockReturnValue(true);
+  fireEvent.click(screen.getByRole("button", { name: "Back to slide diagrams" }));
+  expect(onBackToDeck).toHaveBeenCalledOnce();
+});
+
+it("prevents leaving while a save is in progress", () => {
+  const onBackToDeck = vi.fn();
+  render(<ImageDescriptionEditor {...props} saving onBackToDeck={onBackToDeck} />);
+  expect(screen.getByRole("button", { name: "Back to slide diagrams" })).toHaveProperty("disabled", true);
+});
 
 it("edits descriptions without a graph or section parser", () => {
   render(<ImageDescriptionEditor {...props} />);
@@ -21,6 +46,7 @@ it("edits descriptions without a graph or section parser", () => {
   fireEvent.change(screen.getByLabelText("Alt text"), { target: { value: "Reviewed alt" } });
   expect(props.onAlt).toHaveBeenCalledWith("Reviewed alt");
   expect(screen.queryByText("Visual")).toBeNull();
+  expect(screen.queryByRole("button", { name: "Back to slide diagrams" })).toBeNull();
 });
 
 it("regenerates from the source image and uses the returned descriptions", async () => {
