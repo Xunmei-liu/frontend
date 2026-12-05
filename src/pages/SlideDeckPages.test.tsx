@@ -74,6 +74,20 @@ beforeEach(() => {
 afterEach(cleanup);
 
 describe("slide deck screens", () => {
+  it("shows the crop editor even when another slide failed detection", async () => {
+    fetchMock.mockImplementation(async path => path.endsWith("/image")
+      ? { image_data_url: "data:image/png;base64,eA==" }
+      : { ...result, phase: "detect", pages: [result.pages[0], { status: "failed", error: "Invalid coordinates" }],
+          items: [{ ...result.items[0], status: "review", flowchart_id: null, graph: null }] });
+    renderPage("/decks/deck");
+    await screen.findByRole("heading", { name: "Review diagram crops" });
+    expect(await screen.findByRole("button", { name: /Move diagram 1/ })).toBeTruthy();
+    expect(screen.queryByRole("button", { name: "Retry failed items" })).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "Next slide" }));
+    await screen.findByRole("img", { name: /Full slide 2/ });
+    expect(screen.getByRole("button", { name: "Retry this slide" })).toBeTruthy();
+  });
+
   it("uploads PowerPoint and announces conversion before showing crops", async () => {
     fetchMock.mockImplementation(async (path) => path === "/decks" ? [] : {
       ...result, filename: "biology.pptx", source_type: "pptx", conversion_status: "converting",

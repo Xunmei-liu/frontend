@@ -69,6 +69,48 @@ it("keeps edits when saving fails", async () => {
   expect(saved).not.toHaveBeenCalled();
 });
 
+const partialDeck: DeckResult = { ...deck, pages: [deck.pages[0], { status: "failed", error: "Invalid coordinates" }] };
+
+it("keeps successful crops editable and supports manual recovery on a failed slide", async () => {
+  vi.mocked(apiFetch).mockResolvedValue({ image_data_url: "data:image/png;base64,eA==" });
+  const saved = vi.fn();
+  const { container } = render(<DeckCropReview deck={partialDeck} onSaved={saved} />);
+  await screen.findByRole("img");
+  fireEvent.keyDown(screen.getByRole("button", { name: /Move diagram 1/ }), { key: "ArrowRight" });
+  expect((screen.getByRole("button", { name: "Generate descriptions" }) as HTMLButtonElement).disabled).toBe(true);
+  fireEvent.click(screen.getByRole("button", { name: "Next slide" }));
+  await screen.findByRole("img", { name: /Full slide 2/ });
+  expect(screen.getByText("Invalid coordinates")).toBeTruthy();
+  fireEvent.click(screen.getByRole("button", { name: "Add diagram" }));
+  fireEvent.click(screen.getByRole("button", { name: "Add centered box instead" }));
+  fireEvent.click(screen.getByLabelText(/I have reviewed this slide/));
+  expect((screen.getByRole("button", { name: "Generate descriptions" }) as HTMLButtonElement).disabled).toBe(false);
+  const report = await axe.run(container, { rules: { "color-contrast": { enabled: false } } });
+  expect(report.violations).toEqual([]);
+  fireEvent.click(screen.getByRole("button", { name: "Generate descriptions" }));
+  await waitFor(() => expect(saved).toHaveBeenCalledOnce());
+  const call = vi.mocked(apiFetch).mock.calls.find(([path]) => path.endsWith("/review"))!;
+  expect(JSON.parse(call[1]!.body as string)).toMatchObject({ generate: true, reviewed_pages: [2], items: [
+    { id: "a", box: [100, 105, 900, 905] }, { page_number: 2, box: [250, 250, 750, 750] },
+  ] });
+});
+
+it("saves other crop edits atomically when retrying only the failed slide", async () => {
+  vi.mocked(apiFetch).mockResolvedValue({ image_data_url: "data:image/png;base64,eA==" });
+  const saved = vi.fn();
+  render(<DeckCropReview deck={partialDeck} onSaved={saved} />);
+  await screen.findByRole("img");
+  fireEvent.change(screen.getByLabelText("Title"), { target: { value: "Edited protein" } });
+  fireEvent.click(screen.getByRole("button", { name: "Next slide" }));
+  await screen.findByRole("img", { name: /Full slide 2/ });
+  fireEvent.click(screen.getByLabelText(/I have reviewed this slide/));
+  fireEvent.click(screen.getByRole("button", { name: "Retry this slide" }));
+  await waitFor(() => expect(saved).toHaveBeenCalledOnce());
+  const call = vi.mocked(apiFetch).mock.calls.find(([path]) => path.endsWith("/review"))!;
+  expect(JSON.parse(call[1]!.body as string)).toMatchObject({ generate: false, retry_page: 2,
+    reviewed_pages: [], items: [{ id: "a", title: "Edited protein" }] });
+});
+
 it("keeps drawing mode stable until the pointer is released", async () => {
   vi.stubGlobal("PointerEvent", MouseEvent);
   vi.mocked(apiFetch).mockResolvedValue({ image_data_url: "data:image/png;base64,eA==" });

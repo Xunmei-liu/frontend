@@ -42,12 +42,16 @@ export default function DeckCropReview({ deck, onSaved }: { deck: DeckResult; on
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
   const [dirty, setDirty] = useState(false);
+  const [reviewedPages, setReviewedPages] = useState<number[]>([]);
   const [removed, setRemoved] = useState<{ crop: Crop; index: number } | null>(null);
   const canvas = useRef<HTMLDivElement>(null);
   const gesture = useRef<Gesture | null>(null);
   const pageCrops = crops.filter(crop => crop.page_number === page);
   const selected = crops.filter(crop => crop.selected).length;
   const current = pageCrops.find(crop => crop.key === active);
+  const unfinished = deck.pages.map((status, index) => status.status !== "done" ? index + 1 : 0).filter(Boolean);
+  const needsReview = unfinished.includes(page);
+  const unresolved = unfinished.filter(number => !reviewedPages.includes(number));
 
   useEffect(() => {
     const controller = new AbortController();
@@ -170,12 +174,13 @@ export default function DeckCropReview({ deck, onSaved }: { deck: DeckResult; on
     gesture.current = null;
   }
 
-  async function save(generate: boolean) {
+  async function save(generate: boolean, retryPage?: number) {
     setBusy(true);
     setError("");
     try {
       await apiFetch(`/decks/${deck.id}/review`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({
         revision: deck.revision ?? 0, generate,
+        reviewed_pages: reviewedPages.filter(number => number !== retryPage), retry_page: retryPage,
         items: crops.map(({ key: _key, ...crop }) => crop),
       }) });
       setDirty(false);
@@ -189,12 +194,13 @@ export default function DeckCropReview({ deck, onSaved }: { deck: DeckResult; on
     <h2 id="crop-review-title">Review diagram crops</h2>
     <p>Adjust the boxes, uncheck diagrams you don’t need, or add a missing diagram. Descriptions are generated only after you confirm.</p>
     <p id="crop-help">Drag a box to move it or its handles to resize it, then choose Next slide to continue. You can also use arrow keys on a box or handle.</p>
+    {unfinished.length > 0 && <p role="status">Detection did not finish on slides {unfinished.join(", ")}. Other slides are still editable. Review the original slides manually or retry detection.</p>}
     <fieldset disabled={busy} className="crop-review-controls">
       <legend className="sr-only">Crop review controls</legend>
       <div className="crop-toolbar">
         <div className="deck-actions">
         <label>Slide <select value={page} onChange={event => changePage(Number(event.target.value))}>
-          {deck.pages.map((_, i) => <option key={i} value={i + 1}>{i + 1} of {deck.page_count}</option>)}
+          {deck.pages.map((status, i) => <option key={i} value={i + 1}>{i + 1} of {deck.page_count}{status.status !== "done" ? " — needs review" : ""}</option>)}
         </select></label>
         <button className="btn btn--outline" disabled={!image || pageCrops.length >= 12} onClick={() => setDrawing(value => !value)} aria-pressed={drawing}>
           {drawing ? "Cancel drawing" : "Add diagram"}
@@ -207,6 +213,15 @@ export default function DeckCropReview({ deck, onSaved }: { deck: DeckResult; on
           <button className="btn" disabled={page === deck.page_count} onClick={() => changePage(page + 1)}>Next slide <span aria-hidden="true">→</span></button>
         </div>
       </div>
+      {needsReview && <div className="crop-recovery" aria-label={`Slide ${page} recovery`}>
+        <p className="deck-error">{deck.pages[page - 1].error || "Automatic detection did not finish on this slide."}</p>
+        <p>The original slide is shown below. Use Add diagram to draw any missing boxes, or retry automatic detection. Retrying saves your crop edits first.</p>
+        <button className="btn btn--outline" onClick={() => void save(false, page)}>Retry this slide</button>
+        <label><input type="checkbox" disabled={!image} checked={reviewedPages.includes(page)} onChange={event => {
+          setReviewedPages(previous => event.target.checked ? [...previous, page] : previous.filter(number => number !== page));
+          setDirty(true);
+        }} /> I have reviewed this slide and added any needed boxes, or no diagrams are needed.</label>
+      </div>}
       {drawing && <p role="status">Drag across the slide to draw a new box, or choose “Add centered box instead”.</p>}
       {imageError && <p role="alert">{imageError} <button onClick={() => setImageRetry(value => value + 1)}>Reload slide</button></p>}
       {!image && !imageError && <p role="status">Loading slide…</p>}
@@ -227,7 +242,7 @@ export default function DeckCropReview({ deck, onSaved }: { deck: DeckResult; on
         </div>)}
       </div>}
       <div className="crop-fields">
-        {pageCrops.length === 0 && <p>No diagrams found on this slide. Use Add diagram to select one.</p>}
+        {pageCrops.length === 0 && <p>{needsReview ? "No crop boxes yet. Use Add diagram to select a diagram manually." : "No diagrams found on this slide. Use Add diagram to select one."}</p>}
         {pageCrops.map((crop, index) => <fieldset key={crop.key} className={active === crop.key ? "crop-fields--active" : ""}>
           <legend>Diagram {index + 1}</legend>
           <label><input type="checkbox" checked={crop.selected} onChange={event => update(crop.key, { selected: event.target.checked })} /> Include diagram {index + 1}</label>
@@ -238,9 +253,10 @@ export default function DeckCropReview({ deck, onSaved }: { deck: DeckResult; on
       {current && <p className="crop-selection-note">Selected box: {current.title}{!current.id && ". Press Delete or Backspace to remove this added diagram."}</p>}
       {removed && <p role="status">Removed {removed.crop.title}. Choose Undo remove to restore it.</p>}
       <p role="status">{selected} diagrams selected across {deck.page_count} slides. {dirty ? "Unsaved changes." : "Changes saved."}</p>
+      {unresolved.length > 0 && <p>Before generating descriptions, retry or confirm manual review for slides {unresolved.join(", ")}.</p>}
       <div className="deck-actions">
         <button className="btn btn--outline" onClick={() => void save(false)} disabled={!dirty}>Save review</button>
-        <button className="btn" onClick={() => void save(true)} disabled={!selected || crops.some(crop => !crop.title.trim())}>
+        <button className="btn" onClick={() => void save(true)} disabled={!selected || unresolved.length > 0 || crops.some(crop => !crop.title.trim())}>
           {busy ? "Saving…" : "Generate descriptions"}
         </button>
       </div>

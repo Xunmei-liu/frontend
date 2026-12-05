@@ -29,3 +29,5 @@
 .crop-fields label { display: block; margin-bottom: 8px; }
 .crop-fields input:not([type="checkbox"]) { display: block; width: 100%; box-sizing: border-box; padding: 6px; }
 .crop-selection-note { font-size: 0.9rem; }
+.crop-recovery { border: 1px solid #b5c9c5; border-radius: 8px; padding: 16px; margin-top: 16px; }
+.crop-recovery label { display: block; margin-top: 16px; }

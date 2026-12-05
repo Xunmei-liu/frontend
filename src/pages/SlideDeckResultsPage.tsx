@@ -231,7 +231,7 @@ export default function SlideDeckResultsPage() {
             {!reviewing && <button className="btn" onClick={copyAll} disabled={!ready}>
               Copy all ready links
             </button>}
-            {failed && !active && (
+            {failed && !active && (!reviewing || preparing) && (
               <button
                 className="btn btn--outline"
                 onClick={retry}
@@ -243,8 +243,8 @@ export default function SlideDeckResultsPage() {
           </div>
           <p role="status">{message}</p>
           {deck.error && <p className="deck-error">{deck.error}</p>}
-          {reviewing && !preparing && !active && !failed && <DeckCropReview key={`${deck.id}-${deck.revision}`} deck={deck} onSaved={() => setRefresh(value => value + 1)} />}
-          {!preparing && (!reviewing || active || failed) && deck.pages.map((page, index) => (
+          {reviewing && !preparing && !active && <DeckCropReview key={`${deck.id}-${deck.revision}`} deck={deck} onSaved={() => setRefresh(value => value + 1)} />}
+          {!preparing && (!reviewing || active) && deck.pages.map((page, index) => (
             <section
               className="deck-slide"
               key={index}
